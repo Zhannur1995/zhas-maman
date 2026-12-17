@@ -266,6 +266,46 @@ body{padding-bottom:calc(74px + env(safe-area-inset-bottom))}
 .cert .hd img{width:64px;height:64px}
 footer{padding-bottom:20px}
 }
+/* desktop (PC) layout */
+.side,.kb,.arw{display:none}
+@media(min-width:1100px){
+body{padding-left:272px}
+.top{position:fixed;top:0;left:0;bottom:0;width:272px;border-bottom:0;border-right:1px solid var(--line);background:linear-gradient(180deg,#0A1528F2,#050811F2);overflow-y:auto}
+.top .wrap{flex-direction:column;align-items:stretch;gap:20px;min-height:100%;padding:24px 18px 20px;max-width:none}
+.brand{margin-right:0;font-size:17px;line-height:1.2}
+.nav{flex-direction:column;gap:4px}
+.nav a{display:flex;align-items:center;gap:12px;padding:12px 14px;font-size:16px;border-radius:8px}
+.nav a svg{display:block;width:22px;height:22px;flex:none}
+.nav a:hover{color:#fff;background:#3FA9FF14}
+.nav a.cur{box-shadow:inset 3px 0 0 var(--neon)}
+.nav a.cur svg{filter:drop-shadow(0 0 6px #3FA9FF)}
+.me{padding:8px 10px}
+.side{display:flex;flex-direction:column;gap:14px;margin-top:auto}
+.side .sx{border:1px solid var(--line);border-radius:8px;padding:14px;background:var(--p1);font-size:13px;color:var(--mut)}
+.side .sx b{color:var(--ink);font:800 13px "Exo 2",sans-serif;letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:8px}
+.side .xpl{margin-top:6px}
+.side kbd,.kb kbd{display:inline-block;min-width:22px;padding:1px 6px;border-radius:4px;border:1px solid #3FA9FF66;background:#0A1426;font:700 12px Inter,sans-serif;color:var(--neon2);text-align:center}
+.side ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+#toasts{top:16px}
+.focus{padding-left:0}
+.focus .top{display:none}
+.focus .player{height:100dvh;max-width:1180px;padding:18px 28px 22px}
+.stage{position:relative}
+.arw{display:grid;place-items:center;position:absolute;top:50%;z-index:2;width:52px;height:52px;margin-top:-26px;border-radius:50%;border:1px solid color-mix(in srgb,var(--c) 70%,#1C3A66);background:#050811D9;color:var(--c);font:700 28px/1 Inter,sans-serif;box-shadow:0 0 18px color-mix(in srgb,var(--c) 30%,transparent);transition:box-shadow .2s,transform .2s}
+.arw:hover{box-shadow:0 0 28px color-mix(in srgb,var(--c) 60%,transparent);transform:scale(1.06)}
+.arw.l{left:-18px}.arw.r{right:-18px}
+.sc{padding:clamp(28px,4vw,56px) clamp(36px,5vw,72px)}
+.kb{display:inline-flex;gap:6px;align-items:center;font-size:13px;color:var(--mut)}
+.qwrap{max-width:860px}
+.qcard .opts{counter-reset:o}
+.qcard .opt{counter-increment:o;display:flex;align-items:center;gap:14px}
+.qcard .opt::before{content:counter(o);flex:none;width:28px;height:28px;border-radius:6px;display:grid;place-items:center;border:1px solid #3FA9FF66;font:800 14px "Exo 2",sans-serif;color:var(--neon2)}
+.grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+.dash{padding-top:32px}
+}
+@media(min-width:1100px) and (hover:none){.arw,.kb,.side .keys{display:none}}
+@media(min-width:1600px){.wrap{max-width:1400px}}
+@media print{body{padding-left:0!important}}
 @media(prefers-reduced-motion:reduce){.orb .coin,.orb::after,.orb::before{animation:none!important}}
 @media(max-width:900px){.dash{grid-template-columns:minmax(0,1fr)}.sgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:820px){.band .wrap{grid-template-columns:minmax(0,1fr)}.band .ic{display:none}.me b,.me span.nm{display:none}}
@@ -281,6 +321,7 @@ footer{padding-bottom:20px}
 <a class="brand" href="#home"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="1" y="1" width="32" height="32" rx="6" fill="#0A1426" stroke="#3FA9FF" stroke-width="1.5"/><path d="M8 23l6-10 4 6 3-4 5 8" fill="none" stroke="#7FD4FF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bt">Жас маман: Level Up<small>система роста софт-скиллов</small></span></a>
 <nav class="nav" aria-label="Разделы"><a href="#home" id="n-home">Каталог</a><a href="#status" id="n-status">Статус</a><a href="#rating" id="n-rating">Рейтинг</a></nav>
 <a class="me" href="#status" id="me" hidden></a>
+<div class="side" id="side"></div>
 </div>
 </header>
 <main id="app"><div class="wrap empty">Загрузка…</div></main>
@@ -572,11 +613,15 @@ if (p.streak.n >= 3) unlock("streak3");
 }
 function header() {
 const p = P(), me = document.getElementById("me");
-if (!p) { me.hidden = true; return; }
+const sd = document.getElementById("side");
+if (!p) { me.hidden = true; sd.innerHTML = ""; return; }
 const v = lvl(p.xp);
 me.hidden = false;
 me.innerHTML = `<span class="av">${esc(p.name.trim().charAt(0).toUpperCase() || "?")}</span><span><b>Ур. ${v.L}</b><span class="nm">${esc(p.name)}</span></span>${rkHtml(v.L)}`;
 me.setAttribute("aria-label", "Статус: " + p.name + ", уровень " + v.L + ", ранг " + rank(v.L)[1]);
+const nc = T.filter((t) => passed(p, t)).length;
+sd.innerHTML = `<div class="sx"><b>Прогресс</b><div class="bar"><i style="width:${Math.round(100 * v.into / v.need)}%"></i></div><div class="xpl"><span>${v.into} / ${v.need} XP</span><span>до ур. ${v.L + 1}</span></div><div style="margin-top:8px">Сертификатов: ${nc} из ${T.length}</div></div>
+<div class="sx keys"><b>Клавиши</b><ul><li><kbd>←</kbd> <kbd>→</kbd> слайды урока</li><li><kbd>Esc</kbd> выйти из урока</li><li><kbd>1</kbd>–<kbd>3</kbd> ответ в тесте</li><li><kbd>Enter</kbd> следующий вопрос</li><li><kbd>/</kbd> поиск тренинга</li></ul></div>`;
 }
 document.getElementById("n-home").innerHTML = IC.home + "<span>Тренинги</span>";
 document.getElementById("n-status").innerHTML = IC.user + "<span>Статус</span>";
@@ -677,8 +722,8 @@ const count = L.s.length + 1;
 return `<div class="player" style="${vars(t)}">
 <div class="ph"><a class="x" href="#t-${t.id}" aria-label="Закрыть урок">×</a><div class="t">Урок ${n} из ${t.lessons.length} · ${esc(t.title.split(":")[0])}<b>${esc(L.t)}</b></div></div>
 <div class="segs" aria-hidden="true">${Array.from({length:count}, () => "<i></i>").join("")}</div>
-<div class="deck" id="deck" tabindex="0" aria-label="Слайды урока">${L.s.map(slide).join("")}${end}</div>
-<div class="pc"><button class="btn b3" data-act="prev">Назад</button><span class="n" id="cnt" aria-live="polite">1 / ${count}</span><button class="btn b1" data-act="next" id="nx">Далее</button></div>
+<div class="stage" style="flex:1;display:flex;min-height:0"><button class="arw l" data-act="prev" id="al" aria-label="Предыдущий слайд">‹</button><div class="deck" id="deck" tabindex="0" aria-label="Слайды урока">${L.s.map(slide).join("")}${end}</div><button class="arw r" data-act="next" id="ar" aria-label="Следующий слайд">›</button></div>
+<div class="pc"><button class="btn b3" data-act="prev">Назад</button><span class="n"><span id="cnt" aria-live="polite">1 / ${count}</span> <span class="kb">· <kbd>←</kbd> <kbd>→</kbd> листать · <kbd>Esc</kbd> выйти</span></span><button class="btn b1" data-act="next" id="nx">Далее</button></div>
 </div>`;
 }
 function quizView(t) {
@@ -765,11 +810,12 @@ const cnt = document.getElementById("cnt"), nx = document.getElementById("nx");
 let cur = -1;
 const upd = () => { const i = Math.max(0, Math.min(sl.length - 1, Math.round(deck.scrollLeft / Math.max(1, deck.clientWidth)))); if (i === cur) return; cur = i;
 sl.forEach((s, j) => s.classList.toggle("on", j === i)); segs.forEach((s, j) => s.classList.toggle("on", j <= i));
-cnt.textContent = (i + 1) + " / " + sl.length; nx.style.visibility = i === sl.length - 1 ? "hidden" : "visible"; };
+cnt.textContent = (i + 1) + " / " + sl.length; nx.style.visibility = i === sl.length - 1 ? "hidden" : "visible";
+const al = document.getElementById("al"), ar = document.getElementById("ar"); if (al) al.style.visibility = i === 0 ? "hidden" : "visible"; if (ar) ar.style.visibility = nx.style.visibility; };
 let raf = 0;
 deck.addEventListener("scroll", () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(upd); });
 const go = (d) => { const i = Math.max(0, Math.min(sl.length - 1, cur + d)); sl[i].scrollIntoView({behavior:"smooth", block:"nearest", inline:"start"}); };
-const key = (e) => { if (!ov.hidden) return; if (e.target.closest && e.target.closest("input")) return; if (e.key === "ArrowRight") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); } };
+const key = (e) => { if (!ov.hidden) return; if (e.target.closest && e.target.closest("input")) return; if (e.key === "ArrowRight") { e.preventDefault(); go(1); } if (e.key === "ArrowLeft") { e.preventDefault(); go(-1); } if (e.key === "Escape") { const x = document.querySelector(".player .x"); if (x) location.hash = x.getAttribute("href"); } };
 document.addEventListener("keydown", key);
 const ro = new ResizeObserver(() => { if (cur >= 0) deck.scrollLeft = cur * deck.clientWidth; });
 ro.observe(deck);
@@ -780,7 +826,7 @@ return go;
 function render() {
 if (deckCleanup) { deckCleanup(); deckCleanup = null; }
 goSlide = null;
-document.body.classList.remove("immersive");
+document.body.classList.remove("immersive", "focus");
 header();
 const h = (location.hash || "#home").slice(1);
 let m, t;
@@ -789,7 +835,7 @@ if (h === "home" || h === "catalog" || h === "" || h === "login") { setNav("home
 else if (h === "status") { setNav("status"); app.innerHTML = statusView(); }
 else if (h === "rating") { setNav("rating"); app.innerHTML = ratingView(); }
 else if ((m = h.match(/^t-(\w+)$/)) && (t = byId(m[1]))) { setNav(""); app.innerHTML = training(t); }
-else if ((m = h.match(/^l-(\w+)-(\d+)$/)) && (t = byId(m[1])) && +m[2] >= 1 && +m[2] <= t.lessons.length) { setNav(""); document.body.classList.add("immersive"); app.innerHTML = lesson(t, +m[2]); goSlide = setupDeck(); }
+else if ((m = h.match(/^l-(\w+)-(\d+)$/)) && (t = byId(m[1])) && +m[2] >= 1 && +m[2] <= t.lessons.length) { setNav(""); document.body.classList.add("immersive", "focus"); app.innerHTML = lesson(t, +m[2]); goSlide = setupDeck(); }
 else if ((m = h.match(/^q-(\w+)$/)) && (t = byId(m[1]))) { setNav(""); Q = null; app.innerHTML = quizView(t); }
 else if (h === "c-all") { setNav(""); app.innerHTML = certAll(); }
 else if ((m = h.match(/^c-(\w+)$/)) && (t = byId(m[1]))) { setNav(""); app.innerHTML = cert(t); }
@@ -844,6 +890,15 @@ if (a === "reset-no") document.getElementById("rs").innerHTML = "";
 if (a === "reset-yes") { const n = newProfile(p.name, p.dept); n.created = p.created; S.profiles[S.cur] = n; save(); Q = null; dailyLogin(); render(); }
 });
 app.addEventListener("input", (e) => { if (e.target.id === "q") { F.q = e.target.value; document.getElementById("grid").innerHTML = cards(P()); } });
+document.addEventListener("keydown", (e) => {
+if (!ov.hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+const tg = e.target, typing = tg.closest && tg.closest("input,textarea");
+const h = (location.hash || "").slice(1);
+if (e.key === "/" && !typing) { const s = document.getElementById("q"); if (s) { e.preventDefault(); s.focus(); s.scrollIntoView({block:"center"}); } return; }
+if (!/^q-/.test(h) || !Q || typing) return;
+if (Q.sel === -1 && /^[1-9]$/.test(e.key)) { const o = app.querySelectorAll(".qcard [data-act=q]")[+e.key - 1]; if (o) { e.preventDefault(); o.click(); } return; }
+if (e.key === "Enter" && Q.sel !== -1 && !(tg.closest && tg.closest("button,a"))) { const n = app.querySelector("[data-act=qnext]"); if (n) { e.preventDefault(); n.click(); } }
+});
 window.addEventListener("hashchange", render);
 if (P()) dailyLogin();
 render();
